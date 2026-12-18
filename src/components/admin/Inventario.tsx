@@ -17,7 +17,10 @@ export function Inventario() {
   const [entry, setEntry] = useState(false)
   const [edit, setEdit] = useState<StockItem | null>(null)
   const lowCount = state.stock.filter((s) => stockLevel(s) === 'bajo').length
-  const sorted = [...state.stock].sort((a, b) => a.qty / a.min - b.qty / b.min)
+  // El orden (lo más urgente primero) se fija al entrar, para que nada brinque mientras se edita.
+  const [order] = useState(() => [...state.stock].sort((a, b) => a.qty / a.min - b.qty / b.min).map((s) => s.id))
+  const rank = (id: string) => { const i = order.indexOf(id); return i < 0 ? order.length : i }
+  const sorted = [...state.stock].sort((a, b) => rank(a.id) - rank(b.id))
 
   return (
     <>
