@@ -5,6 +5,7 @@ import { toast } from '../../lib/toast'
 import { money } from '../../state/pos'
 import { usePos } from '../../state/store'
 import type { Kind, Product } from '../../state/types'
+import { Select } from '../ui/Select'
 import { Icon, Modal, Switch } from '../ui/ui'
 
 const input = 'h-[52px] rounded-xl border-[1.5px] border-line bg-white px-3.5 text-[17px] font-semibold text-ink outline-none focus:border-ink'
@@ -112,17 +113,14 @@ export function EditProduct({ id }: { id: string }) {
         ) : (
           <>
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="flex flex-col gap-1.5 text-[13px] font-extrabold text-[#3b322c]">Sección
-                <select className={input} value={d.kind} onChange={(e) => setD({ ...d, kind: e.target.value as Kind })}>
-                  <option value="complemento">Complementos</option>
-                  <option value="tortilla">Tortillas y extras</option>
-                </select>
-              </label>
-              <label className="flex flex-col gap-1.5 text-[13px] font-extrabold text-[#3b322c]">Descuenta del inventario
-                <select className={input} value={d.stockId ?? ''} onChange={(e) => setD({ ...d, stockId: e.target.value })}>
-                  {state.stock.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.unit})</option>)}
-                </select>
-              </label>
+              <div className="flex flex-col gap-1.5 text-[13px] font-extrabold text-[#3b322c]">Sección
+                <Select<Kind> label="Sección" value={d.kind} onChange={(kind) => setD({ ...d, kind })}
+                  options={[{ value: 'complemento', label: 'Complementos' }, { value: 'tortilla', label: 'Tortillas y extras' }]} />
+              </div>
+              <div className="flex flex-col gap-1.5 text-[13px] font-extrabold text-[#3b322c]">Descuenta del inventario
+                <Select label="Descuenta del inventario" searchable value={d.stockId ?? ''} onChange={(stockId) => setD({ ...d, stockId })}
+                  options={state.stock.map((s) => ({ value: s.id, label: s.name, hint: s.unit }))} />
+              </div>
             </div>
             <label className="flex flex-col gap-1.5 text-[13px] font-extrabold text-[#3b322c]">Cantidad por venta
               <input className={`${input} sm:w-40`} type="number" inputMode="decimal" min={0} step={0.25} value={d.stockQty ?? 1} onChange={(e) => setD({ ...d, stockQty: Number(e.target.value) || 0 })} />

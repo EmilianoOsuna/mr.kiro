@@ -3,6 +3,7 @@ import { toast } from '../../lib/toast'
 import { stockLevel } from '../../state/pos'
 import { usePos } from '../../state/store'
 import type { StockItem } from '../../state/types'
+import { Select } from '../ui/Select'
 import { Icon, Modal, Stepper } from '../ui/ui'
 import { PageTitle } from './AdminShell'
 
@@ -11,6 +12,8 @@ const LEVEL = {
   medio: ['Bajo', 'bg-yolk-soft text-warn'],
   ok: ['Suficiente', 'bg-ok-soft text-ok'],
 } as const
+
+const TONE = { bajo: 'bad', medio: 'warn', ok: 'ok' } as const
 
 export function Inventario() {
   const { state, dispatch } = usePos()
@@ -67,11 +70,10 @@ function EntryModal({ onClose }: { onClose: () => void }) {
     <Modal onClose={onClose} label="Registrar entrada">
       <div className="flex flex-col gap-4 p-6">
         <span className="font-display text-[24px]">Registrar entrada</span>
-        <label className="flex flex-col gap-1.5 text-[13px] font-extrabold">Producto
-          <select value={id} onChange={(e) => setId(e.target.value)} className="h-12 rounded-xl border-[1.5px] border-line bg-white px-3 text-[16px] font-semibold outline-none focus:border-ink">
-            {state.stock.map((s) => <option key={s.id} value={s.id}>{s.name} · hay {s.qty} {s.unit}</option>)}
-          </select>
-        </label>
+        <div className="flex flex-col gap-1.5 text-[13px] font-extrabold">Producto
+          <Select label="Producto" searchable value={id} onChange={setId}
+            options={state.stock.map((s) => ({ value: s.id, label: s.name, hint: `hay ${s.qty} ${s.unit}`, tone: TONE[stockLevel(s)] }))} />
+        </div>
         <label className="flex flex-col gap-1.5 text-[13px] font-extrabold">Cantidad que llegó ({item.unit})
           <input autoFocus type="number" inputMode="decimal" min={0} value={qty} onChange={(e) => setQty(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()}
             className="h-14 rounded-xl border-[1.5px] border-ink bg-white px-3.5 text-[24px] font-black outline-none" />
